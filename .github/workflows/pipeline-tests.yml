@@ -1,0 +1,32 @@
+name: Lakeflow Pipeline Unit Tests
+
+on:
+  pull_request:
+    paths:
+      - "transformations/**"
+      - "tests/**"
+      - "databricks.yml"
+
+jobs:
+  test-pipeline:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.SP_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: databricks/setup-cli@main
+
+      - name: Deploy pipeline & test definitions
+        run: databricks pipelines deploy
+
+      - name: Run Lakeflow unit tests
+        run: databricks pipelines test orders --junit-xml results.xml
+
+      - name: Upload JUnit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-results
+          path: results.xml

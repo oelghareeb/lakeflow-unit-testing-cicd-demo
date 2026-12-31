@@ -1,0 +1,25 @@
+bundle:
+  name: lakeflow-unit-testing-cicd-demo
+
+resources:
+  pipelines:
+    orders:
+      name: Orders pipeline
+      catalog: workspace
+      schema: default
+      serverless: true
+      libraries:
+        - glob:
+            include: ./transformations/**
+      testing:
+        sources:
+          - glob:
+              include: ./tests/**
+
+targets:
+  ci:
+    default: true
+    mode: development
+
+  prod:
+    mode: production
