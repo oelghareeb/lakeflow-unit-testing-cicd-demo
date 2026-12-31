@@ -16,7 +16,7 @@ def bronze_orders():
 def silver_orders():
     return (
         dp.read("bronze_orders")
-        # .dropDuplicates(["order_id"])
+        .dropDuplicates(["order_id"])
         .select(
             "order_id",
             "order_date",
